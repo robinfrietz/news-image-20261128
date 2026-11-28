@@ -12,11 +12,13 @@ import { join } from 'node:path';
 // Flow: (1) resolve entry.png next to this file, (2) copy it byte-for-byte to
 // MAKEFUN_OUTPUT_DIR (or /output in the grader), (3) warn on stderr if the
 // copied picture is past any gate limit — the copy itself always happens.
-copyFileSync(new URL('./entry.png', import.meta.url), join(process.env.MAKEFUN_OUTPUT_DIR ?? '/output', 'entry.png'));
+const entryUrl = new URL('./entry.png', import.meta.url);
+const outputPath = join(process.env.MAKEFUN_OUTPUT_DIR ?? '/output', 'entry.png');
+copyFileSync(entryUrl, outputPath);
 
 // The gate's limits (reference/gate.json). The gate refuses a picture past them, not this program, which copies it
 // either way; it names on stderr each limit entry.png is past, so a local run shows it before you submit.
-for (const line of pictureRefusals(new URL('./entry.png', import.meta.url), { max_bytes: 1048576, max_width: 1024, max_height: 1024 })) console.error(line);
+for (const line of pictureRefusals(entryUrl, { max_bytes: 1048576, max_width: 1024, max_height: 1024 })) console.error(line);
 
 // ---- picture refusals: this block is the same in every make.fun image kit's main.ts ----
 
